@@ -37,12 +37,15 @@ function nextWork(){
  return entries().find(e=>e.route===recent?.route&&mark(e)<2)||items.find(e=>mark(e)===1)||items.find(e=>mark(e)===0)||items.find(e=>mark(e)===2);
 }
 function cards(){
- return '<div class="subject-grid">'+allSubjects().map((s,i)=>'<a class="subject-card" href="'+routeFor(s)+'" title="'+esc(s.title)+'"><span class="subject-icon tone-'+i+'">'+subjectInitials[i]+'</span><span><h3>'+esc(s.short)+'</h3><small>'+esc(s.form)+'</small></span><span aria-hidden="true">→</span></a>').join('')+'</div>';
+ return '<div class="subject-grid">'+allSubjects().map((s,i)=>{
+ const works=entries().filter(e=>e.s.id===s.id),known=works.filter(official).length;
+ return '<a class="subject-card" href="'+routeFor(s)+'"><div class="subject-card-head"><span class="subject-icon tone-'+i+'">'+subjectInitials[i]+'</span><span class="subject-index">0'+(i+1)+'</span><span class="subject-form">'+esc(s.form)+'</span></div><div class="subject-copy"><h3>'+esc(s.title)+'</h3><div class="subject-teacher">'+esc(s.teacher).split('; ').map(x=>'<span>'+x+'</span>').join('')+'</div></div><div class="subject-card-footer"><small>'+(known?known+' · подтверждённые задания':'Требования уточняются')+'</small><strong>Открыть предмет →</strong></div></a>';
+ }).join('')+'</div>';
 }
 function overview(){
  const works=entries().filter(official),next=nextWork(),done=works.filter(e=>mark(e)>=2),submitted=works.filter(e=>mark(e)===3);
  const pending=works.filter(e=>mark(e)<3&&e.route!==next?.route).sort((a,b)=>mark(b)-mark(a)).slice(0,2);
- return '<div class="page-heading"><small>ДГТУ · ВОЗПИ-31 · 3 курс</small><h1>Моя учёба</h1></div>'+
+ return '<div class="page-heading"><small>ДГТУ · ВОЗПИ-31 · 3 курс</small><h1>Моя учёба</h1><p>Все 8 дисциплин: преподаватели, лабораторные работы и план сдачи.</p></div>'+
  '<div class="home-focus"><section class="continue-panel"><small>Следующая работа</small><h2>'+esc(next?workTitle(next):'Все известные работы сданы')+'</h2><p>'+esc(next?next.s.title:'Новые задания появятся после уточнения требований.')+'</p>'+actionLink(next?'Продолжить работу →':'Открыть план сдачи',next?.route||'#/audit','btn')+'</section>'+
  '<section class="plan-preview"><div class="group-title"><h2>План сдачи</h2>'+actionLink('Весь план →','#/audit','text-link')+'</div><p>Выполнено <b>'+done.length+' из '+works.length+'</b> · сдано '+submitted.length+'</p>'+pending.map(e=>'<a class="list-item" href="'+e.route+'"><span><small>'+esc(e.s.short)+'</small><b>'+esc(workTitle(e))+'</b></span>'+tag(e)+'</a>').join('')+'</section></div>'+groupTitle('Предметы')+cards();
 }
@@ -129,7 +132,7 @@ function renderStudio(){
 function initStudio(){
  applyTheme();
  const dialog=$('#finder'),input=$('#findText');
- function search(){const q=input.value.trim().toLocaleLowerCase('ru');const items=[...allSubjects().map(s=>[s.title,'Дисциплина',routeFor(s)]),...entries().map(e=>[e.title,e.s.short+' · '+e.n,e.route]),...Object.keys(FILES).map(k=>[FILES[k].name,k,null,k])].filter(x=>x.slice(0,2).join(' ').toLocaleLowerCase('ru').includes(q)).slice(0,40);
+ function search(){const q=input.value.trim().toLocaleLowerCase('ru');const items=[...allSubjects().map(s=>[s.title,s.teacher+' · '+s.form,routeFor(s)]),...entries().map(e=>[e.title,e.s.short+' · '+e.n,e.route]),...Object.keys(FILES).map(k=>[FILES[k].name,k,null,k])].filter(x=>x.slice(0,2).join(' ').toLocaleLowerCase('ru').includes(q)).slice(0,40);
  $('#matches').innerHTML=items.map(([title,meta,href,file])=>href?'<a class="list-item" href="'+esc(href)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></a>':'<button class="list-item" data-file="'+esc(file)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></button>').join('')||'<p class="empty">Совпадений нет</p>';bindFiles()}
  $('#globalSearch').onclick=()=>{input.value='';search();dialog.showModal();input.focus()};input.oninput=search;$('#matches').onclick=()=>dialog.close();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!dialog.open)$('#globalSearch').click()}});
 }
