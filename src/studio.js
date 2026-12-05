@@ -18,7 +18,7 @@ function logActivity(kind,label,route,file){
 }
 function lastLab(){const r=readStore('activity',[]).find(x=>x.kind==='Лабораторная');return entries().find(e=>e.route===r?.route)||entries().find(e=>e.s.id==='std')}
 function notify(message){const box=$('#toast');box.textContent=message;box.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>box.classList.remove('show'),3200)}
-const planLabels=['Не начато','В работе','Готово','Сдано'];
+const planLabels=['','В работе','Готово','Сдано'];
 function workKey(e){return stageKey(e.s,e.i)}
 function mark(e){return Math.max(0,Math.min(3,STAGES.indexOf(progress()[workKey(e)])))}
 function signed(e){
@@ -31,7 +31,7 @@ function official(e){
  (e.s.id==='isit'&&e.n==='КР1');
 }
 function workTitle(e){return (/^\d/.test(e.n)?'ЛР '+e.n+' · ':'')+e.title}
-function tag(e){return '<span class="work-status status-'+mark(e)+'">'+planLabels[mark(e)]+'</span>'}
+function tag(e){if(!mark(e))return '';return '<span class="work-status status-'+mark(e)+'">'+planLabels[mark(e)]+'</span>'}
 function nextWork(){
  const items=entries().filter(official),recent=readStore('activity',[]).find(r=>r.kind==='Лабораторная');
  return entries().find(e=>e.route===recent?.route&&mark(e)<2)||items.find(e=>mark(e)===1)||items.find(e=>mark(e)===0)||items.find(e=>mark(e)===2);
